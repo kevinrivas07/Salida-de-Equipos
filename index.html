@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salida Equipo TI — Lastra</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ===== LOCK SCREEN ===== -->
+<div id="lockOverlay" style="
+  position:fixed;inset:0;z-index:9999;
+  background:linear-gradient(135deg,#0d0d0d 0%,#1a0005 50%,#0d0d0d 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'Outfit',sans-serif;
+">
+  <div style="text-align:center;margin-bottom:32px;">
+    <div style="
+      width:64px;height:64px;border-radius:50%;
+      background:rgba(200,16,46,0.15);border:2px solid rgba(200,16,46,0.4);
+      display:flex;align-items:center;justify-content:center;
+      margin:0 auto 16px;font-size:28px;
+    ">🔒</div>
+    <h2 style="color:#fff;font-size:20px;font-weight:600;margin:0 0 6px;">Acceso restringido</h2>
+    <p style="color:rgba(255,255,255,0.45);font-size:13px;margin:0;">Ingresa el código para continuar</p>
+  </div>
+
+  <!-- PIN dots display -->
+  <div id="pinDots" style="display:flex;gap:12px;margin-bottom:28px;">
+    <div class="pdot"></div>
+    <div class="pdot"></div>
+    <div class="pdot"></div>
+    <div class="pdot"></div>
+  </div>
+
+  <!-- Error msg -->
+  <p id="pinError" style="color:#ff4d4d;font-size:13px;height:18px;margin:0 0 16px;opacity:0;transition:opacity .2s;">
+    Código incorrecto. Intenta de nuevo.
+  </p>
+
+  <!-- Numpad -->
+  <div style="display:grid;grid-template-columns:repeat(3,72px);gap:10px;">
+    <button class="pkey" onclick="pinPress('1')">1</button>
+    <button class="pkey" onclick="pinPress('2')">2</button>
+    <button class="pkey" onclick="pinPress('3')">3</button>
+    <button class="pkey" onclick="pinPress('4')">4</button>
+    <button class="pkey" onclick="pinPress('5')">5</button>
+    <button class="pkey" onclick="pinPress('6')">6</button>
+    <button class="pkey" onclick="pinPress('7')">7</button>
+    <button class="pkey" onclick="pinPress('8')">8</button>
+    <button class="pkey" onclick="pinPress('9')">9</button>
+    <button class="pkey pkey-clear" onclick="pinClear()" style="grid-column:1;">✕</button>
+    <button class="pkey" onclick="pinPress('0')">0</button>
+    <button class="pkey pkey-del" onclick="pinDel()">⌫</button>
+  </div>
+</div>
+
+<style>
+.pdot {
+  width:14px;height:14px;border-radius:50%;
+  border:2px solid rgba(255,255,255,0.3);
+  background:transparent;transition:background .15s;
+}
+.pdot.filled { background:#C8102E;border-color:#C8102E; }
+.pkey {
+  width:72px;height:72px;border-radius:16px;
+  background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);
+  color:#fff;font-size:22px;font-weight:500;cursor:pointer;
+  transition:background .15s,transform .1s;font-family:'Outfit',sans-serif;
+}
+.pkey:hover { background:rgba(255,255,255,0.13); }
+.pkey:active { transform:scale(.93); }
+.pkey-clear { background:rgba(200,16,46,0.15);border-color:rgba(200,16,46,0.3);color:#ff6680;font-size:18px; }
+.pkey-del { background:rgba(255,255,255,0.05);font-size:18px; }
+#lockOverlay.unlock-anim { animation:unlockFade .4s ease forwards; }
+@keyframes unlockFade { to { opacity:0;pointer-events:none; } }
+</style>
+
+<script>
+(function(){
+  const CODE = '2002';
+  let entered = '';
+
+  function updateDots(){
+    document.querySelectorAll('.pdot').forEach((d,i)=>{
+      d.classList.toggle('filled', i < entered.length);
+    });
+  }
+
+  function showError(){
+    const e = document.getElementById('pinError');
+    e.style.opacity='1';
+    setTimeout(()=>{ e.style.opacity='0'; },1800);
+  }
+
+  function shake(){
+    const dots = document.getElementById('pinDots');
+    dots.style.animation='none';
+    void dots.offsetWidth;
+    dots.style.animation='pinShake .35s ease';
+  }
+
+  const style = document.createElement('style');
+  style.textContent='@keyframes pinShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}';
+  document.head.appendChild(style);
+
+  window.pinPress = function(d){
+    if(entered.length >= 4) return;
+    entered += d;
+    updateDots();
+    if(entered.length === 4){
+      if(entered === CODE){
+        const ov = document.getElementById('lockOverlay');
+        ov.classList.add('unlock-anim');
+        setTimeout(()=>{ ov.style.display='none'; }, 400);
+      } else {
+        shake();
+        showError();
+        setTimeout(()=>{ entered=''; updateDots(); }, 600);
+      }
+    }
+  };
+
+  window.pinDel = function(){
+    entered = entered.slice(0,-1);
+    updateDots();
+  };
+
+  window.pinClear = function(){
+    entered='';
+    updateDots();
+    document.getElementById('pinError').style.opacity='0';
+  };
+
+  document.addEventListener('keydown',function(e){
+    if(document.getElementById('lockOverlay').style.display==='none') return;
+    if(e.key>='0'&&e.key<='9') pinPress(e.key);
+    else if(e.key==='Backspace') pinDel();
+    else if(e.key==='Escape') pinClear();
+  });
+})();
+</script>
+<!-- ===== / LOCK SCREEN ===== -->
+
+
+<div class="topbar">
+  <div class="brand">
+    <div class="logo-wrap">
+      <img src="/assest/lastra-fond.png" alt="Lastra" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\'font-size:13px;font-weight:700;color:#C8102E\'>L</span>'">
+    </div>
+    <div class="brand-text">
+      <h1>Lastra</h1>
+      <p>Gestión de equipos TI</p>
+    </div>
+
+    <a class="mes-btn" href="./mantenimiento_preventivo.html">
+      Mantenimientos 
+    </a>
+
+    <a class="mes-btn" href="./entregas.html">
+      Entregas 
+    </a>
+    
+  </div>
+  <div class="header-pill">
+    <div class="dot"></div>
+    <span>Salida de Equipo</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="step-label">
+    <div class="step-num">1</div>
+    <h2>Fecha de salida</h2>
+  </div>
+  <div class="card">
+    <div class="fecha-row">
+      <div class="fecha-cell">
+        <span class="f-label">Día</span>
+        <input class="f-input" id="dia" type="number" min="1" max="31" placeholder="01">
+      </div>
+      <div class="fecha-cell">
+        <span class="f-label">Mes</span>
+        <input class="f-input" id="mes" type="number" min="1" max="12" placeholder="06">
+      </div>
+      <div class="fecha-cell">
+        <span class="f-label">Año</span>
+        <input class="f-input" id="anio" type="number" placeholder="2026">
+      </div>
+    </div>
+  </div>
+
+  <div class="step-label">
+    <div class="step-num">2</div>
+    <h2>Información del equipo</h2>
+  </div>
+  <div class="card">
+    <div class="eq-head">
+      <div class="eq-th">Descripción</div>
+      <div class="eq-th">Marca</div>
+      <div class="eq-th">Modelo</div>
+      <div class="eq-th">Serial</div>
+      <div class="eq-th">Responsable</div>
+      <div class="eq-th">Área</div>
+    </div>
+    <div class="eq-body">
+      <div class="eq-cell"><input class="eq-in" id="edesc" type="text" placeholder="Portátil"></div>
+      <div class="eq-cell"><input class="eq-in" id="emarca" type="text" placeholder="DELL"></div>
+      <div class="eq-cell"><input class="eq-in" id="emodelo" type="text" placeholder="Latitude 3490"></div>
+      <div class="eq-cell"><input class="eq-in mono" id="eserial" type="text" placeholder="H2KB1W2"></div>
+      <div class="eq-cell"><input class="eq-in" id="eresp" type="text" placeholder="usuario"></div>
+      <div class="eq-cell"><input class="eq-in" id="earea" type="text" placeholder="departamento"></div>
+    </div>
+  </div>
+
+  <div class="step-label">
+    <div class="step-num">3</div>
+    <h2>Observaciones</h2>
+  </div>
+  <div class="card">
+    <div class="obs-body">
+      <textarea class="obs-ta" id="obs" rows="3" placeholder="El equipo sale de la compañía en perfecto estado. Adicional se presta Mouse Logitech RL2..."></textarea>
+    </div>
+  </div>
+
+  <div class="step-label">
+    <div class="step-num">4</div>
+    <h2>Firmas digitales</h2>
+  </div>
+  <div class="card">
+    <div class="sig-intro">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A09E99" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      <span>Haz clic en el recuadro de cada firma para abrir el panel de firma — puedes firmar con el dedo o el mouse</span>
+    </div>
+    <div class="sig-grid">
+
+      <div class="sig-col">
+        <div class="sig-role">Entregado por</div>
+        <input class="name-in" id="n1" type="text" placeholder="Nombre completo">
+        <div class="sig-preview" id="prev1" onclick="openModal(1)">
+          <img id="img1" src="" alt="Firma">
+          <div class="btn-open-sig">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span style="font-size:12px;color:var(--red);font-weight:600;letter-spacing:.1px">Firmar aquí</span>
+          </div>
+          <div class="edit-overlay">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Editar firma
+          </div>
+        </div>
+        <div class="sig-foot"><button class="btn-clr" onclick="clr(1)">✕ Borrar</button></div>
+      </div>
+
+      <div class="sig-col">
+        <div class="sig-role">Recibido por</div>
+        <input class="name-in" id="n2" type="text" placeholder="Nombre completo">
+        <div class="sig-preview" id="prev2" onclick="openModal(2)">
+          <img id="img2" src="" alt="Firma">
+          <div class="btn-open-sig">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span style="font-size:12px;color:var(--red);font-weight:600;letter-spacing:.1px">Firmar aquí</span>
+          </div>
+          <div class="edit-overlay">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Editar firma
+          </div>
+        </div>
+        <div class="sig-foot"><button class="btn-clr" onclick="clr(2)">✕ Borrar</button></div>
+      </div>
+
+      <div class="sig-col">
+        <div class="sig-role">Autorizado por</div>
+        <input class="name-in" id="n3" type="text" placeholder="Nombre completo">
+        <div class="sig-preview" id="prev3" onclick="openModal(3)">
+          <img id="img3" src="" alt="Firma">
+          <div class="btn-open-sig">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span style="font-size:12px;color:var(--red);font-weight:600;letter-spacing:.1px">Firmar aquí</span>
+          </div>
+          <div class="edit-overlay">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Editar firma
+          </div>
+        </div>
+        <div class="sig-foot"><button class="btn-clr" onclick="clr(3)">✕ Borrar</button></div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bottombar">
+  <button class="btn-reset" onclick="resetAll()">
+    <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+    Limpiar todo
+  </button>
+  <div class="spacer"></div>
+  <span class="errmsg" id="errmsg">Completa descripción y las firmas de entrega y recibido.</span>
+  <button class="btn-send" id="btnSend" onclick="guardarPDF()">
+    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Guardar PDF
+  </button>
+</div>
+
+<!-- MODAL FIRMA -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal-box" id="modalBox">
+    <div class="modal-header">
+      <div class="modal-title">
+        <span class="role-tag" id="modalRoleTag">Entregado por</span>
+        <h3>Dibuja tu firma</h3>
+      </div>
+      <button class="btn-modal-close" onclick="closeModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-canvas-area">
+      <div class="modal-hint">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        Firma en el espacio de abajo usando el mouse, el dedo o el stylus
+      </div>
+      <div class="modal-canvas-wrap" id="modalWrap">
+        <canvas class="modal-canvas" id="modalCanvas" width="1200" height="440"></canvas>
+        <div class="modal-canvas-placeholder" id="modalPlaceholder">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#A09E99" stroke-width="1.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Firma aquí</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-modal-clr" onclick="clearModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+        Limpiar y volver a firmar
+      </button>
+      <button class="btn-modal-confirm" id="btnConfirm" onclick="confirmSig()" disabled>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+        Confirmar firma
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <svg id="tIcon" viewBox="0 0 24 24"></svg>
+  <span id="tMsg"></span>
+</div>
+
+<script>
+const signed = { 1: false, 2: false, 3: false };
+const sigData = { 1: null, 2: null, 3: null };
+const roleNames = { 1: 'Entregado por', 2: 'Recibido por', 3: 'Autorizado por' };
+let currentSigNum = null;
+let modalHasDrawing = false;
+
+// ── MODAL CANVAS ──
+const mCanvas = document.getElementById('modalCanvas');
+const mCtx = mCanvas.getContext('2d');
+mCtx.strokeStyle = '#1A1917';
+mCtx.lineWidth = 3;
+mCtx.lineCap = 'round';
+mCtx.lineJoin = 'round';
+
+let mDown = false, mlx = 0, mly = 0;
+
+function mXY(e) {
+  const r = mCanvas.getBoundingClientRect();
+  const sx = mCanvas.width / r.width, sy = mCanvas.height / r.height;
+  const s = e.touches ? e.touches[0] : e;
+  return { x: (s.clientX - r.left) * sx, y: (s.clientY - r.top) * sy };
+}
+function mStart(e) {
+  e.preventDefault(); mDown = true;
+  document.getElementById('modalWrap').classList.add('active');
+  const p = mXY(e); mlx = p.x; mly = p.y;
+  mCtx.beginPath(); mCtx.moveTo(p.x, p.y);
+}
+function mMove(e) {
+  e.preventDefault(); if (!mDown) return;
+  const p = mXY(e);
+  mCtx.beginPath(); mCtx.moveTo(mlx, mly); mCtx.lineTo(p.x, p.y); mCtx.stroke();
+  mlx = p.x; mly = p.y;
+}
+function mStop() {
+  if (!mDown) return; mDown = false;
+  document.getElementById('modalWrap').classList.remove('active');
+  document.getElementById('modalWrap').classList.add('has-drawing');
+  modalHasDrawing = true;
+  document.getElementById('btnConfirm').disabled = false;
+}
+
+mCanvas.addEventListener('mousedown', mStart);
+mCanvas.addEventListener('mousemove', mMove);
+mCanvas.addEventListener('mouseup', mStop);
+mCanvas.addEventListener('mouseleave', mStop);
+mCanvas.addEventListener('touchstart', mStart, { passive: false });
+mCanvas.addEventListener('touchmove', mMove, { passive: false });
+mCanvas.addEventListener('touchend', mStop);
+
+function openModal(n) {
+  currentSigNum = n;
+  document.getElementById('modalRoleTag').textContent = roleNames[n];
+  // Si ya tiene firma, cargarla en el canvas
+  clearModal();
+  if (sigData[n]) {
+    const img = new Image();
+    img.onload = () => {
+      mCtx.drawImage(img, 0, 0, mCanvas.width, mCanvas.height);
+      document.getElementById('modalWrap').classList.add('has-drawing');
+      modalHasDrawing = true;
+      document.getElementById('btnConfirm').disabled = false;
+    };
+    img.src = sigData[n];
+  }
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  currentSigNum = null;
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function clearModal() {
+  mCtx.clearRect(0, 0, mCanvas.width, mCanvas.height);
+  document.getElementById('modalWrap').classList.remove('active', 'has-drawing');
+  modalHasDrawing = false;
+  document.getElementById('btnConfirm').disabled = true;
+}
+
+function confirmSig() {
+  if (!currentSigNum || !modalHasDrawing) return;
+  const dataUrl = mCanvas.toDataURL('image/png');
+  sigData[currentSigNum] = dataUrl;
+  signed[currentSigNum] = true;
+  // Actualizar preview
+  const img = document.getElementById('img' + currentSigNum);
+  img.src = dataUrl;
+  document.getElementById('prev' + currentSigNum).classList.add('has-sig');
+  closeModal();
+  toast('Firma guardada', true);
+}
+
+function clr(n) {
+  sigData[n] = null;
+  signed[n] = false;
+  document.getElementById('img' + n).src = '';
+  document.getElementById('prev' + n).classList.remove('has-sig');
+}
+
+function resetAll() {
+  ['dia','mes','anio','edesc','emarca','emodelo','eserial','eresp','earea','obs','n1','n2','n3']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  [1,2,3].forEach(clr);
+  setToday();
+  document.getElementById('errmsg').style.display = 'none';
+}
+
+function setToday() {
+  const d = new Date();
+  document.getElementById('dia').value = d.getDate();
+  document.getElementById('mes').value = d.getMonth() + 1;
+  document.getElementById('anio').value = d.getFullYear();
+}
+
+function toast(msg, ok) {
+  const t = document.getElementById('toast');
+  const ic = document.getElementById('tIcon');
+  document.getElementById('tMsg').textContent = msg;
+  t.className = 'toast ' + (ok ? 'ok' : 'err');
+  ic.innerHTML = ok
+    ? '<polyline points="20 6 9 17 4 12"/>'
+    : '<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3800);
+}
+
+function v(id) { return (document.getElementById(id) || {}).value || ''; }
+
+function buildPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const W = 210, mg = 15;
+  let y = mg;
+
+  doc.setFillColor(200, 16, 46);
+  doc.roundedRect(mg, y, W - mg*2, 20, 3, 3, 'F');
+
+  try {
+    const logoEl = document.querySelector('.logo-wrap img');
+    if (logoEl && logoEl.complete && logoEl.naturalWidth > 0) {
+      const tmpC = document.createElement('canvas');
+      tmpC.width = 80; tmpC.height = 80;
+      const tc = tmpC.getContext('2d');
+      tc.drawImage(logoEl, 0, 0, 80, 80);
+      doc.addImage(tmpC.toDataURL('image/png'), 'PNG', mg + 2, y + 2, 16, 16);
+    }
+  } catch(e) {}
+
+  doc.setTextColor(255,255,255);
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(15);
+  doc.text('SALIDA EQUIPO TI', W/2, y+13, { align:'center' });
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(9);
+  const fStr = `${v('dia')}/${v('mes')}/${v('anio')}`;
+  doc.text(fStr, W - mg - 4, y + 13, { align:'right' });
+  y += 26;
+
+  function section(title) {
+    doc.setFillColor(245,243,240);
+    doc.rect(mg, y, W-mg*2, 8, 'F');
+    doc.setDrawColor(226,224,218);
+    doc.rect(mg, y, W-mg*2, 8);
+    doc.setTextColor(92,90,86);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(8);
+    doc.text(title, mg+5, y+5.5);
+    y += 8;
+  }
+
+  section('DESCRIPCIÓN DEL EQUIPO');
+  const cols = [
+    {lbl:'DESCRIPCIÓN', val:v('edesc'), w:30},
+    {lbl:'MARCA', val:v('emarca'), w:25},
+    {lbl:'MODELO', val:v('emodelo'), w:38},
+    {lbl:'SERIAL', val:v('eserial'), w:28},
+    {lbl:'RESPONSABLE', val:v('eresp'), w:33},
+    {lbl:'ÁREA', val:v('earea'), w:26},
+  ];
+  doc.setFillColor(250,249,247);
+  doc.rect(mg, y, W-mg*2, 7, 'F');
+  doc.setDrawColor(226,224,218);
+  doc.rect(mg, y, W-mg*2, 7);
+  doc.setTextColor(160,158,153); doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
+  let cx = mg;
+  cols.forEach(c => { doc.text(c.lbl, cx+c.w/2, y+4.8, {align:'center'}); cx+=c.w; });
+  y += 7;
+  doc.setFillColor(255,255,255);
+  doc.rect(mg, y, W-mg*2, 11, 'F');
+  doc.rect(mg, y, W-mg*2, 11);
+  doc.setTextColor(26,25,23); doc.setFont('helvetica','normal'); doc.setFontSize(9);
+  cx = mg;
+  cols.forEach(c => {
+    const t = c.val.length > 13 ? c.val.slice(0,12)+'…' : c.val;
+    doc.text(t, cx+c.w/2, y+7, {align:'center'});
+    cx += c.w;
+  });
+  y += 16;
+
+  section('OBSERVACIONES');
+  const obsH = 26;
+  doc.setFillColor(255,255,255);
+  doc.rect(mg, y, W-mg*2, obsH, 'F');
+  doc.setDrawColor(226,224,218); doc.rect(mg, y, W-mg*2, obsH);
+  doc.setTextColor(26,25,23); doc.setFont('helvetica','normal'); doc.setFontSize(9.5);
+  const lines = doc.splitTextToSize(v('obs'), W-mg*2-10);
+  doc.text(lines.slice(0,5), mg+5, y+8);
+  y += obsH + 8;
+
+  section('FIRMAS');
+  const sw = (W-mg*2)/3, sh = 44;
+  const roles = ['ENTREGADO POR','RECIBIDO POR','AUTORIZADO POR'];
+  const names = [v('n1'),v('n2'),v('n3')];
+  roles.forEach((role, i) => {
+    const sx = mg + i*sw;
+    doc.setFillColor(255,255,255);
+    doc.rect(sx, y, sw, sh, 'F');
+    doc.setDrawColor(226,224,218); doc.rect(sx, y, sw, sh);
+    doc.setFillColor(245,243,240);
+    doc.rect(sx, y, sw, 8, 'F');
+    doc.setTextColor(200,16,46); doc.setFont('helvetica','bold'); doc.setFontSize(7);
+    doc.text(role, sx+sw/2, y+5.5, {align:'center'});
+    if (sigData[i+1]) {
+      try {
+        doc.addImage(sigData[i+1], 'PNG', sx+3, y+9, sw-6, 26);
+      } catch(e){}
+    }
+    doc.setDrawColor(200,16,46); doc.setLineWidth(.35);
+    doc.line(sx+5, y+sh-7, sx+sw-5, y+sh-7);
+    doc.setLineWidth(.2); doc.setDrawColor(226,224,218);
+    doc.setTextColor(26,25,23); doc.setFont('helvetica','normal'); doc.setFontSize(8);
+    doc.text(names[i], sx+sw/2, y+sh-3, {align:'center'});
+  });
+  y += sh + 8;
+
+  doc.setTextColor(160,158,153); doc.setFontSize(7.5); doc.setFont('helvetica','normal');
+  doc.text('Lastra — Documento generado digitalmente', mg, 292);
+  doc.text(fStr, W-mg, 292, {align:'right'});
+
+  return doc;
+}
+
+function guardarPDF() {
+  const desc = v('edesc').trim();
+  const errmsg = document.getElementById('errmsg');
+  if (!desc || !signed[1] || !signed[2]) {
+    errmsg.style.display = 'block';
+    setTimeout(() => errmsg.style.display = 'none', 4000);
+    return;
+  }
+  errmsg.style.display = 'none';
+  const btn = document.getElementById('btnSend');
+  btn.classList.add('loading');
+  btn.innerHTML = `<svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Guardando...`;
+  setTimeout(() => {
+    try {
+      const doc = buildPDF();
+      const dia = v('dia'), mes = v('mes'), anio = v('anio');
+      doc.save(`Salida_TI_${v('edesc')}_${dia}-${mes}-${anio}.pdf`);
+      toast('PDF guardado correctamente', true);
+    } catch(e) {
+      toast('Error al generar el PDF', false);
+    }
+    btn.classList.remove('loading');
+    btn.innerHTML = `<svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;flex-shrink:0"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Guardar PDF`;
+  }, 200);
+}
+
+// ESC para cerrar modal
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+setToday();
+</script>
+</body>
+</html>
