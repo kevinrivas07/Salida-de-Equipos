@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Entrega de Accesorios TI — Lastra</title>
+<title>Entrega de Accesorios y equipos de TI — Neurum</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -11,7 +11,7 @@
 </head>
 <body>
 
-<!-- ===== LOCK SCREEN ===== -->
+<!-- ===== LOCK SCREEN ===== 
 <div id="lockOverlay" style="
   position:fixed;inset:0;z-index:9999;
   background:linear-gradient(135deg,#0d0d0d 0%,#1a0005 50%,#0d0d0d 100%);
@@ -27,22 +27,22 @@
     ">🔒</div>
     <h2 style="color:#fff;font-size:20px;font-weight:600;margin:0 0 6px;">Acceso restringido</h2>
     <p style="color:rgba(255,255,255,0.45);font-size:13px;margin:0;">Ingresa el código para continuar</p>
-  </div>
+  </div>-->
 
-  <!-- PIN dots display -->
+  <!-- PIN dots display 
   <div id="pinDots" style="display:flex;gap:12px;margin-bottom:28px;">
     <div class="pdot"></div>
     <div class="pdot"></div>
     <div class="pdot"></div>
     <div class="pdot"></div>
-  </div>
+  </div>-->
 
-  <!-- Error msg -->
-  <p id="pinError" style="color:#ff4d4d;font-size:13px;height:18px;margin:0 0 16px;opacity:0;transition:opacity .2s;">
+  <!-- Error msg 
+  <p id="pinError" style="color:#ff4ded;font-size:13px;height:18px;margin:0 0 16px;opacity:0;transition:opacity .2s;">
     Código incorrecto. Intenta de nuevo.
-  </p>
+  </p>-->
 
-  <!-- Numpad -->
+  <!-- Numpad 
   <div style="display:grid;grid-template-columns:repeat(3,72px);gap:10px;">
     <button class="pkey" onclick="pinPress('1')">1</button>
     <button class="pkey" onclick="pinPress('2')">2</button>
@@ -150,10 +150,10 @@
 <div class="topbar">
   <div class="brand">
     <div class="logo-wrap">
-      <img src="/assest/lastra-fond.png" alt="Lastra" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\'font-size:13px;font-weight:700;color:#C8102E\'>L</span>'">
+      <img src="/assest/logo de Neurum.png" alt="Neurum" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\'font-size:13px;font-weight:700;color:#c810bc\'>N</span>'">
     </div>
     <div class="brand-text">
-      <h1>Lastra</h1>
+      <h1>Neurum</h1>
       <p>Gestión de equipos TI</p>
     </div>
     <a class="mes-btn" href="./mantenimiento_preventivo.html">
@@ -209,7 +209,7 @@
       </div>
       <div class="dest-cell full">
         <span class="dest-label">Sede</span>
-        <input class="dest-in" id="sede" type="text" placeholder="Cali, Neiva, Pasto...">
+        <input class="dest-in" id="sede" type="text" placeholder="Cali, Medellin, Pereira...">
       </div>
     </div>
   </div>
@@ -265,8 +265,8 @@
         <div class="sig-preview" id="prev1" onclick="openModal(1)">
           <img id="img1" src="" alt="Firma">
           <div class="btn-open-sig">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-            <span style="font-size:12px;color:var(--red);font-weight:600;letter-spacing:.1px">Firmar aquí</span>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C810BC" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span style="font-size:12px;color:var(--purple);font-weight:600;letter-spacing:.1px">Firmar aquí</span>
           </div>
           <div class="edit-overlay">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
@@ -282,8 +282,8 @@
         <div class="sig-preview" id="prev2" onclick="openModal(2)">
           <img id="img2" src="" alt="Firma">
           <div class="btn-open-sig">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-            <span style="font-size:12px;color:var(--red);font-weight:600;letter-spacing:.1px">Firmar aquí</span>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C810BC" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span style="font-size:12px;color:var(--purple);font-weight:600;letter-spacing:.1px">Firmar aquí</span>
           </div>
           <div class="edit-overlay">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
@@ -583,7 +583,7 @@ function buildPDF() {
   doc.setFont('helvetica','bold'); doc.setFontSize(14);
   doc.text('ENTREGA DE ACCESORIOS TI', W/2, y + 10, { align: 'center' });
   doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
-  doc.text('DEPARTAMENTO DE SISTEMAS — REPRESENTACIONES LASTRA SAS', W/2, y + 16.5, { align: 'center' });
+  doc.text('AREA DE TI — NEURUM', W/2, y + 16.5, { align: 'center' });
   y += 28;
 
   // Ciudad y fecha
@@ -698,7 +698,7 @@ function buildPDF() {
 
   // FOOTER
   doc.setTextColor(160,158,153); doc.setFontSize(7.5); doc.setFont('helvetica','normal');
-  doc.text('Lastra — www.lastra.com.co', mg, 292);
+  doc.text('Neurum — www.neurum.com.co', mg, 292);
   doc.text(`${v('dia')}/${v('mes')}/${v('anio')}`, W-mg, 292, { align: 'right' });
 
   return doc;
