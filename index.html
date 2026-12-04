@@ -20,7 +20,7 @@
   <div style="text-align:center;margin-bottom:32px;">
     <div style="
       width:64px;height:64px;border-radius:50%;
-      background:rgba(200,16,46,0.15);border:2px solid rgba(200,16,46,0.4);
+      background:rgba(200,16,188,0.15);border:2px solid rgba(200,16,188,0.4);
       display:flex;align-items:center;justify-content:center;
       margin:0 auto 16px;font-size:28px;
     ">🔒</div>
@@ -73,7 +73,7 @@
 }
 .pkey:hover { background:rgba(255,255,255,0.13); }
 .pkey:active { transform:scale(.93); }
-.pkey-clear { background:rgba(200,16,46,0.15);border-color:rgba(200,16,46,0.3);color:#ff6680;font-size:18px; }
+.pkey-clear { background:rgba(200,16,188,0.15);border-color:rgba(200,16,188,0.3);color:#ff6680;font-size:18px; }
 .pkey-del { background:rgba(255,255,255,0.05);font-size:18px; }
 #lockOverlay.unlock-anim { animation:unlockFade .4s ease forwards; }
 @keyframes unlockFade { to { opacity:0;pointer-events:none; } }
@@ -495,7 +495,7 @@ function buildPDF() {
   const W = 210, mg = 15;
   let y = mg;
 
-  doc.setFillColor(200, 16, 46);
+  doc.setFillColor(200, 16, 188);
   doc.roundedRect(mg, y, W - mg*2, 20, 3, 3, 'F');
 
   try {
@@ -581,14 +581,14 @@ function buildPDF() {
     doc.setDrawColor(226,224,218); doc.rect(sx, y, sw, sh);
     doc.setFillColor(245,243,240);
     doc.rect(sx, y, sw, 8, 'F');
-    doc.setTextColor(200,16,46); doc.setFont('helvetica','bold'); doc.setFontSize(7);
+    doc.setTextColor(200,16,188); doc.setFont('helvetica','bold'); doc.setFontSize(7);
     doc.text(role, sx+sw/2, y+5.5, {align:'center'});
     if (sigData[i+1]) {
       try {
         doc.addImage(sigData[i+1], 'PNG', sx+3, y+9, sw-6, 26);
       } catch(e){}
     }
-    doc.setDrawColor(200,16,46); doc.setLineWidth(.35);
+    doc.setDrawColor(200,16,188); doc.setLineWidth(.35);
     doc.line(sx+5, y+sh-7, sx+sw-5, y+sh-7);
     doc.setLineWidth(.2); doc.setDrawColor(226,224,218);
     doc.setTextColor(26,25,23); doc.setFont('helvetica','normal'); doc.setFontSize(8);
